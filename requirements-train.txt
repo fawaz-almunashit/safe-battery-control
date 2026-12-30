@@ -1,0 +1,5 @@
+-r requirements.txt
+stable-baselines3>=2.4
+# Only for scripts/download_data.py
+pandas>=2.2
+pyarrow>=17.0

@@ -1,0 +1,86 @@
+{
+  "chosen_seed": 3,
+  "parameters": 7489,
+  "steps_per_seed": 8000000,
+  "runs": [
+    {
+      "seed": 1,
+      "training_homes": {
+        "Time of use, California": 0.9101,
+        "Hourly market price, Iberia": 0.8646
+      },
+      "validation_homes": {
+        "Time of use, California": 0.9065,
+        "Hourly market price, Iberia": 0.8631
+      },
+      "minutes": 4.7
+    },
+    {
+      "seed": 2,
+      "training_homes": {
+        "Time of use, California": 0.9117,
+        "Hourly market price, Iberia": 0.8537
+      },
+      "validation_homes": {
+        "Time of use, California": 0.9134,
+        "Hourly market price, Iberia": 0.855
+      },
+      "minutes": 4.5
+    },
+    {
+      "seed": 3,
+      "training_homes": {
+        "Time of use, California": 0.9128,
+        "Hourly market price, Iberia": 0.8588
+      },
+      "validation_homes": {
+        "Time of use, California": 0.9137,
+        "Hourly market price, Iberia": 0.8577
+      },
+      "minutes": 4.8
+    },
+    {
+      "seed": 4,
+      "training_homes": {
+        "Time of use, California": 0.9137,
+        "Hourly market price, Iberia": 0.855
+      },
+      "validation_homes": {
+        "Time of use, California": 0.9128,
+        "Hourly market price, Iberia": 0.8538
+      },
+      "minutes": 4.8
+    },
+    {
+      "seed": 5,
+      "training_homes": {
+        "Time of use, California": 0.9161,
+        "Hourly market price, Iberia": 0.8585
+      },
+      "validation_homes": {
+        "Time of use, California": 0.9159,
+        "Hourly market price, Iberia": 0.8554
+      },
+      "minutes": 4.3
+    }
+  ],
+  "settings": {
+    "n_steps": 256,
+    "batch_size": 2048,
+    "n_epochs": 6,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "learning_rate": "0.0007 falling linearly to 0.00001",
+    "homes_at_once": 64
+  },
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "stable_baselines3": "2.9.2",
+    "torch": "2.16.0"
+  }
+}
