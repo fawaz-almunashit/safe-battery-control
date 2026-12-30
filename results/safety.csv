@@ -1,0 +1,25 @@
+tariff,controller,protection,hours,hours_outside,share_outside,lowest_soc,highest_soc,saving_per_year
+"Time of use, California",Factory setting,None,148920,115099,0.77289,0,1.0,467.01
+"Time of use, California",Factory setting,Datasheet limits,148920,100916,0.67765,0,1.0,429.6
+"Time of use, California",Factory setting,Safety filter,148920,0,0.0,0.1,0.9,386.35
+"Time of use, California",Tuned price rule,None,148920,103502,0.69502,0,1.0,563.64
+"Time of use, California",Tuned price rule,Datasheet limits,148920,92943,0.62411,0,1.0,520.03
+"Time of use, California",Tuned price rule,Safety filter,148920,0,0.0,0.1,0.9,462.7
+"Time of use, California",24-hour planner,None,148920,93239,0.6261,0,1.0,543.84
+"Time of use, California",24-hour planner,Datasheet limits,148920,84773,0.56925,0,1.0,509.52
+"Time of use, California",24-hour planner,Safety filter,148920,0,0.0,0.1,0.9,451.53
+"Time of use, California",Neural network,None,148920,98206,0.65945,0,1.0,568.81
+"Time of use, California",Neural network,Datasheet limits,148920,86609,0.58158,0,1.0,522.11
+"Time of use, California",Neural network,Safety filter,148920,0,0.0,0.1,0.9,464.75
+"Hourly market price, Iberia",Factory setting,None,148920,115099,0.77289,0,1.0,166.45
+"Hourly market price, Iberia",Factory setting,Datasheet limits,148920,100916,0.67765,0,1.0,150.95
+"Hourly market price, Iberia",Factory setting,Safety filter,148920,0,0.0,0.1,0.9,135.18
+"Hourly market price, Iberia",Tuned price rule,None,148920,101165,0.67932,0,1.0,176.66
+"Hourly market price, Iberia",Tuned price rule,Datasheet limits,148920,89747,0.60265,0,1.0,160.27
+"Hourly market price, Iberia",Tuned price rule,Safety filter,148920,0,0.0,0.1,0.9,143.64
+"Hourly market price, Iberia",24-hour planner,None,148920,81989,0.55056,0,1.0,179.27
+"Hourly market price, Iberia",24-hour planner,Datasheet limits,148920,74901,0.50296,0,1.0,164.14
+"Hourly market price, Iberia",24-hour planner,Safety filter,148920,0,0.0,0.1,0.9,146.77
+"Hourly market price, Iberia",Neural network,None,148920,105368,0.70755,0,1.0,187.62
+"Hourly market price, Iberia",Neural network,Datasheet limits,148920,91059,0.61146,0,1.0,170.24
+"Hourly market price, Iberia",Neural network,Safety filter,148920,0,0.0,0.1,0.9,151.93

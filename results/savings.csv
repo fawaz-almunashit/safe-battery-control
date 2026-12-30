@@ -1,0 +1,11 @@
+tariff,currency,controller,bill_without_battery,saving_per_year,share_of_best,full_cycles_per_year
+"Time of use, California",USD,Factory setting,1549.73,318.33,0.7115,136
+"Time of use, California",USD,Tuned price rule,1549.73,404.13,0.9032,251
+"Time of use, California",USD,24-hour planner,1549.73,389.92,0.8714,180
+"Time of use, California",USD,Neural network,1549.73,409.58,0.9154,225
+"Time of use, California",USD,"Best possible, future known",1549.73,447.44,1.0,
+"Hourly market price, Iberia",EUR,Factory setting,741.98,118.48,0.7402,136
+"Hourly market price, Iberia",EUR,Tuned price rule,741.98,125.82,0.786,225
+"Hourly market price, Iberia",EUR,24-hour planner,741.98,136.07,0.85,224
+"Hourly market price, Iberia",EUR,Neural network,741.98,135.45,0.8461,190
+"Hourly market price, Iberia",EUR,"Best possible, future known",741.98,160.08,1.0,
