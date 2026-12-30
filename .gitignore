@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.hypothesis/
+# Built by demo/build.py
+demo/controller.wasm
+demo/data.bin

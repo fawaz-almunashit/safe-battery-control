@@ -1,0 +1,9 @@
+# Simulation, results and figures
+numpy>=2.0
+scipy>=1.14
+numba>=0.61
+matplotlib>=3.9
+# Tests and proof
+pytest>=8.0
+hypothesis>=6.100
+z3-solver>=4.13
