@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Battery Control: live demo</title>
+<meta name="description" content="A neural network runs a home battery for one year. Turn its safety filter on and off, live in the browser.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A neural network runs this battery. A proven filter keeps it safe.">
+<meta property="og:description" content="Live demo: one home, one year, and the same C code that runs on an Arduino Uno.">
+<meta property="og:url" content="https://fawaz-almunashit.github.io/safe-battery-control/">
+<meta property="og:image" content="https://fawaz-almunashit.github.io/safe-battery-control/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='23' height='14' rx='3' fill='none' stroke='%23257de0' stroke-width='3'/%3E%3Crect x='27' y='13' width='3' height='6' rx='1' fill='%23257de0'/%3E%3Crect x='7' y='13' width='10' height='6' fill='%23257de0'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --page: #f6f7f8; --card: #ffffff; --ink: #191919; --muted: #61666d; --line: #dfe2e6; --grid: #e9ebee;
+    --band: #eaf2fc; --blue: #257de0; --gray: #aab0b8; --bad: #dc3c3d; --good: #0a8a1c; --focus: #1757ac;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #111315; --card: #191b1e; --ink: #efefef; --muted: #a2a7ae; --line: #33373c; --grid: #282b30;
+      --band: #1c2734; --blue: #338ced; --gray: #6d747d; --bad: #f0605f; --good: #3fc355; --focus: #9dc8f7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 56px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.18; letter-spacing: -0.02em; margin: 0 0 12px; max-width: 32ch; text-wrap: balance; }
+  h2 { font-size: 1rem; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; text-decoration-color: var(--blue); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .lead { color: var(--muted); max-width: 62ch; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 16px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .controls { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px 24px; margin-top: 28px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend, .controls label.title { display: block; font-size: 0.86rem; font-weight: 600; padding: 0; margin-bottom: 7px; }
+  .home { grid-column: span 2; } .tariff { grid-column: span 4; } .who { grid-column: span 6; }
+  .protect { grid-column: span 12; } .slider { grid-column: span 4; }
+  select, .segments { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: inherit; font: inherit; font-size: 0.94rem; }
+  select { padding: 0 10px; }
+  .segments { display: flex; padding: 3px; gap: 3px; }
+  .segments label { flex: 1; position: relative; display: grid; place-items: center; text-align: center; padding: 5px 4px; border-radius: 6px; line-height: 1.2; cursor: pointer; }
+  .segments input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .segments label:has(:checked) { background: var(--ink); color: var(--card); }
+  .segments label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .protect .segments { max-width: 560px; }
+  .slider .title { display: flex !important; justify-content: space-between; gap: 8px; }
+  .slider output { font-variant-numeric: tabular-nums; font-weight: 600; }
+  input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--blue); height: 24px; }
+  .guarantee { grid-column: 1 / -1; font-size: 0.92rem; color: var(--muted); display: flex; gap: 8px; align-items: baseline; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .tiles .card { margin: 0; padding: 16px 20px 18px; }
+  .tiles .name { font-size: 0.86rem; color: var(--muted); }
+  .tiles .value { font-size: clamp(1.7rem, 5vw, 2.4rem); font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+  .tiles .note { font-size: 0.88rem; color: var(--muted); }
+  .mark { font-weight: 700; } .mark.bad { color: var(--bad); } .mark.good { color: var(--good); }
+
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .row .hint { color: var(--muted); font-size: 0.88rem; }
+  .buttons { display: flex; gap: 8px; }
+  button { font: inherit; font-size: 0.92rem; min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); color: inherit; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  svg text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  svg text.title { fill: var(--ink); font-size: 13px; font-weight: 600; }
+  .chart { position: relative; }
+  .tip { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; font-size: 0.84rem; line-height: 1.45; box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tip b { display: block; }
+  .key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+  details { margin-top: 14px; } summary { cursor: pointer; font-size: 0.92rem; color: var(--muted); }
+  .table { overflow: auto; max-height: 340px; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 12px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { position: sticky; top: 0; background: var(--card); }
+
+  .about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; }
+  .about h2 { margin-bottom: 6px; } .about p { color: var(--muted); font-size: 0.95rem; }
+  footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
+  @media (max-width: 760px) {
+    main { padding-top: 28px; }
+    .home, .tariff, .who, .protect, .slider { grid-column: 1 / -1; }
+    .tiles, .about { grid-template-columns: 1fr; }
+    .tiles { gap: 10px; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>A neural network runs this battery. A proven filter keeps it safe.</h1>
+    <p class="lead">One real home in California for one year, hour by hour. Your browser runs the same C code as an Arduino Uno. Switch the safety filter off, or wear the battery out, and see what happens.</p>
+  </header>
+
+  <form class="card controls" id="controls">
+    <div class="home">
+      <label class="title" for="home">Home</label>
+      <select id="home" name="home"></select>
+    </div>
+    <fieldset class="tariff">
+      <legend>Electricity price</legend>
+      <div class="segments">
+        <label><input type="radio" name="tariff" value="0" checked>Time of use</label>
+        <label><input type="radio" name="tariff" value="1">Hourly market</label>
+      </div>
+    </fieldset>
+    <fieldset class="who">
+      <legend>Who decides</legend>
+      <div class="segments">
+        <label><input type="radio" name="controller" value="1" checked>Neural network</label>
+        <label><input type="radio" name="controller" value="0">Factory setting</label>
+        <label><input type="radio" name="controller" value="2">Random commands</label>
+      </div>
+    </fieldset>
+    <fieldset class="protect">
+      <legend>Protection between the decision and the battery</legend>
+      <div class="segments">
+        <label><input type="radio" name="protection" value="0">None</label>
+        <label><input type="radio" name="protection" value="1">Datasheet limits</label>
+        <label><input type="radio" name="protection" value="2" checked>Safety filter</label>
+      </div>
+    </fieldset>
+    <div class="slider">
+      <label class="title" for="fade">Capacity lost with age <output id="fadeOut"></output></label>
+      <input type="range" id="fade" name="fade" min="0" max="40" step="1" value="20">
+    </div>
+    <div class="slider">
+      <label class="title" for="drop">Efficiency lost <output id="dropOut"></output></label>
+      <input type="range" id="drop" name="drop" min="0" max="6" step="0.5" value="3">
+    </div>
+    <div class="slider">
+      <label class="title" for="sensor">Charge sensor is wrong by <output id="sensorOut"></output></label>
+      <input type="range" id="sensor" name="sensor" min="-6" max="6" step="0.5" value="3">
+    </div>
+    <p class="guarantee" id="guarantee"></p>
+  </form>
+
+  <section class="tiles" aria-live="polite">
+    <div class="card"><p class="name">Hours outside the safe range</p><p class="value" id="outside">…</p><p class="note" id="outsideNote"></p></div>
+    <div class="card"><p class="name">Charge level over the year</p><p class="value" id="range">…</p><p class="note">Safe range: 10% to 90%</p></div>
+    <div class="card"><p class="name">Money saved in the year</p><p class="value" id="saved">…</p><p class="note" id="savedNote"></p></div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <h2>The whole year: lowest to highest charge level of each day</h2>
+      <span class="hint">Select a day to see its week</span>
+    </div>
+    <div class="chart" id="year"></div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <h2 id="weekTitle"></h2>
+      <div class="buttons">
+        <button type="button" id="previous">Previous week</button>
+        <button type="button" id="next">Next week</button>
+        <button type="button" id="worst">Worst week</button>
+      </div>
+    </div>
+    <div class="chart" id="week" tabindex="0" role="application" aria-label="Charge level, power and price during one week. Use the left and right arrow keys to move through the hours."></div>
+    <details id="tableBox"><summary>Show this week as a table</summary><div class="table" id="table"></div></details>
+  </section>
+
+  <section class="about">
+    <div><h2>The network</h2><p>It sees the charge level, a forecast from past days and the published prices, and decides once per hour. It never saw these five homes in training.</p></div>
+    <div><h2>The filter</h2><p>It cuts every command to the largest power that is safe for the worst battery allowed by its margins. A <a href="https://github.com/fawaz-almunashit/safe-battery-control/blob/main/docs/theory.md#2-safety-filter-and-proof">proof</a> shows that no command can get past it.</p></div>
+    <div><h2>The code</h2><p>The weights take 8.4 KB of flash, and the controller keeps 104 bytes of memory between hours. The whole project is on <a href="https://github.com/fawaz-almunashit/safe-battery-control">GitHub</a>.</p></div>
+  </section>
+
+  <footer>Designed and built by <a href="https://github.com/fawaz-almunashit">Fawaz Saeed Al Munashit</a>. Data: CityLearn, Fontana, California, August 2016 to July 2017.</footer>
+</main>
+
+<script>
+"use strict";
+const HOMES = [3, 6, 9, 12, 15], HOURS = 8760, LOW = 0.1, HIGH = 0.9;
+const START = Date.UTC(2016, 7, 1), DAY = 86400000;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
+const date = (day, options) => new Date(START + day * DAY).toLocaleDateString("en-GB", { timeZone: "UTC", ...options });
+let core, raw, result, firstDay = 0, cursor = null;
+
+$("home").innerHTML = HOMES.map((h) => `<option value="${h}">Home ${h}</option>`).join("");
+$("home").value = 6;
+
+function settings() {
+  const f = new FormData($("controls"));
+  return {
+    home: HOMES.indexOf(+f.get("home")), tariff: +f.get("tariff"), controller: +f.get("controller"),
+    protection: +f.get("protection"), fade: f.get("fade") / 100, drop: f.get("drop") / 100, sensor: f.get("sensor") / 100,
+  };
+}
+
+/* ---- One year in the WebAssembly module ---- */
+function simulate(s) {
+  const memory = core.memory.buffer, floats = (address) => new Float32Array(memory, address, HOURS);
+  const net = floats(core.net()), price = floats(core.price()), hour = new Uint8Array(memory, core.hour(), HOURS);
+  for (let t = 0; t < HOURS; t++) {
+    net[t] = raw[s.home * HOURS + t] / 1000;
+    price[t] = raw[(HOMES.length + s.tariff) * HOURS + t] / 10000;
+    hour[t] = t % 24;
+  }
+  core.run(s.tariff, s.controller, s.protection, s.fade, s.drop, s.sensor);
+  const soc = floats(core.soc()).slice(), power = floats(core.power()).slice();
+  let without = 0, bill = 0, outside = 0, low = 1, high = 0;
+  const out = new Uint8Array(HOURS);
+  for (let t = 0; t < HOURS; t++) {
+    without += Math.max(net[t], 0) * price[t];
+    bill += Math.max(net[t] + power[t], 0) * price[t];
+    out[t] = soc[t] > HIGH + 1e-4 || soc[t] < LOW - 1e-4;
+    outside += out[t];
+    low = Math.min(low, soc[t]); high = Math.max(high, soc[t]);
+  }
+  return { soc, power, out, net: net.slice(), price: price.slice(), without, bill, outside, low, high, currency: s.tariff ? "€" : "$" };
+}
+
+const percent = (x) => `${Math.round(x * 100) + 0}%`;
+function money(x, currency) {
+  return `${x < -0.5 ? "−" : ""}${currency}${Math.round(Math.abs(x)).toLocaleString("en-US")}`;
+}
+
+function showNumbers(s) {
+  $("fadeOut").textContent = percent(s.fade);
+  $("dropOut").textContent = `${(s.drop * 100).toFixed(1).replace(".0", "")} points`;
+  $("sensorOut").textContent = `${s.sensor > 0 ? "+" : s.sensor < 0 ? "−" : ""}${Math.abs(s.sensor * 100).toFixed(1).replace(".0", "")} points`;
+  const inside = s.fade <= 0.2001 && s.drop <= 0.03001 && Math.abs(s.sensor) <= 0.03001;
+  const margins = "20% of capacity, 3 points of efficiency and 3 points of sensor error";
+  $("guarantee").innerHTML = inside
+    ? `<span class="mark good" aria-hidden="true">✓</span><span>This battery is within the margins of the safety filter: ${margins}. ${s.protection === 2 ? "Its range is guaranteed." : "Turn the filter on, and its range is guaranteed."}</span>`
+    : `<span class="mark bad" aria-hidden="true">!</span><span>This battery is worse than the margins of the safety filter: ${margins}. The guarantee ends here.</span>`;
+  const r = result, bad = r.outside > 0;
+  $("outside").innerHTML = `<span class="mark ${bad ? "bad" : "good"}" aria-hidden="true">${bad ? "✕" : "✓"}</span> ${r.outside.toLocaleString("en-US")}`;
+  $("outsideNote").textContent = `of 8,760 hours${bad ? ` (${(100 * r.outside / HOURS).toFixed(r.outside < 88 ? 1 : 0)}%)` : ""}`;
+  $("range").textContent = `${percent(r.low)} to ${percent(r.high)}`;
+  const saved = r.without - r.bill;
+  $("saved").textContent = money(saved, r.currency);
+  $("savedNote").textContent = `${saved >= 0 ? "less" : "more"} than the bill of ${money(r.without, r.currency)} without a battery`;
+}
+
+/* ---- Drawing ---- */
+const text = (x, y, s, more = "") => `<text x="${x}" y="${y}" ${more}>${s}</text>`;
+const line = (x1, y1, x2, y2, color = "var(--grid)", width = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"/>`;
+
+function drawYear() {
+  const box = $("year"), w = Math.max(box.clientWidth, 280), left = 38, h = 130, bottom = 22, plot = h - bottom;
+  const dx = (w - left) / 365, y = (v) => 4 + (plot - 4) * (1 - v);
+  let bars = "";
+  for (let d = 0; d < 365; d++) {
+    let low = 1, high = 0, bad = false;
+    for (let t = d * 24; t < d * 24 + 24; t++) {
+      low = Math.min(low, result.soc[t]); high = Math.max(high, result.soc[t]); bad ||= result.out[t];
+    }
+    bars += `<rect x="${(left + d * dx).toFixed(2)}" y="${y(high).toFixed(1)}" width="${Math.max(dx * 0.72, 0.8).toFixed(2)}" height="${Math.max(y(low) - y(high), 1).toFixed(1)}" fill="var(--${bad ? "bad" : "blue"})"/>`;
+  }
+  let months = "";
+  for (let m = 0; m < 12; m++) {
+    const day = (Date.UTC(2016, 7 + m, 1) - START) / DAY;
+    if (w > 560 || m % 2 === 0) months += text(left + day * dx, h - 5, date(day, { month: "short" }));
+  }
+  const selected = left + firstDay * dx;
+  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="Charge level of each day of the year. ${result.outside} hours are outside the safe range.">
+    <rect x="${left}" y="${y(HIGH)}" width="${w - left}" height="${y(LOW) - y(HIGH)}" fill="var(--band)"/>
+    ${text(0, y(HIGH) + 4, "90%")}${text(0, y(LOW) + 4, "10%")}${bars}${months}
+    <rect x="${selected}" y="1" width="${7 * dx}" height="${plot + 2}" fill="none" stroke="var(--ink)" stroke-width="1.5" rx="2"/></svg>`;
+  box.firstChild.style.cursor = "pointer";
+  box.firstChild.onclick = (e) => {
+    const r = box.getBoundingClientRect();
+    showWeek(Math.floor((e.clientX - r.left - left) / dx) - 3);
+  };
+}
+
+let layout;
+function drawWeek() {
+  const box = $("week"), w = Math.max(box.clientWidth, 280), left = 44, a = firstDay * 24, n = 168;
+  const x = (t) => left + (w - left - 2) * (t / n);
+  const slice = (key) => Array.from(result[key].subarray(a, a + n));
+  const soc = slice("soc"), power = slice("power"), net = slice("net"), price = slice("price");
+  const before = a ? result.soc[a - 1] : 0.5;
+  const parts = [], frame = (top, height, low, high, ticks, show, title) => {
+    const y = (v) => top + height * (1 - (v - low) / (high - low));
+    parts.push(text(0, top - 12, title, 'class="title"'));
+    for (const v of ticks) parts.push(line(left, y(v), w, y(v)), text(0, y(v) + 4, show(v)));
+    for (let d = 1; d < 7; d++) parts.push(line(x(d * 24), top, x(d * 24), top + height));
+    return y;
+  };
+  const steps = (y, values) => values.map((v, i) => `${i ? "V" : `M${x(0).toFixed(1)} `}${y(v).toFixed(1)}H${x(i + 1).toFixed(1)}`).join("");
+
+  // Charge level
+  parts.push(`<rect x="${left}" y="${28 + 170 * 0.1}" width="${w - left}" height="${170 * 0.8}" fill="var(--band)"/>`);
+  const y1 = frame(28, 170, 0, 1, [0, 0.1, 0.5, 0.9, 1], percent, "Charge level, with the safe range shaded");
+  const points = [before, ...soc].map((v, i) => [x(i), y1(v)]);
+  const curve = `points="${points.map((p) => p.map((v) => v.toFixed(1)).join()).join(" ")}" fill="none" stroke-linejoin="round"`;
+  parts.push(`<clipPath id="outsideRange"><rect x="0" y="0" width="${w}" height="${y1(HIGH + 0.002)}"/><rect x="0" y="${y1(LOW - 0.002)}" width="${w}" height="40"/></clipPath>
+    <polyline ${curve} stroke="var(--blue)" stroke-width="2"/><polyline ${curve} stroke="var(--bad)" stroke-width="4" clip-path="url(#outsideRange)"/>`);
+
+  // Power
+  const top = Math.ceil(Math.max(2, ...power, ...net)), bottom = Math.floor(Math.min(-2, ...power, ...net));
+  const y2 = frame(246, 130, bottom, top, [bottom, 0, top], (v) => `${v < 0 ? "−" : ""}${Math.abs(v)} kW`, "Power");
+  parts.push(line(left, y2(0), w, y2(0), "var(--muted)"));
+  parts.push(`<path d="${steps(y2, net)}" fill="none" stroke="var(--gray)" stroke-width="2"/>`, `<path d="${steps(y2, power)}" fill="none" stroke="var(--blue)" stroke-width="2"/>`);
+  const legend = w > 520
+    ? [[left + 26, "var(--gray)", "Home after solar"], [left + 172, "var(--blue)", "Battery (above zero: charging)"]]
+    : [[left + 14, "var(--gray)", "Home"], [left + 78, "var(--blue)", "Battery (+ charging)"]];
+  for (const [lx, color, name] of legend) parts.push(`<rect x="${lx}" y="228.5" width="14" height="3" rx="1.5" fill="${color}"/>`, text(lx + 20, 234, name));
+
+  // Price
+  const most = Math.max(...price) > 0.3 ? 0.6 : 0.3;
+  const y3 = frame(424, 70, 0, most, [0, most / 2, most], (v) => `${result.currency}${v.toFixed(2)}`, "Price per kWh");
+  parts.push(`<path d="${steps(y3, price)}" fill="none" stroke="var(--muted)" stroke-width="2"/>`);
+
+  for (let d = 0; d < 7; d++) {
+    parts.push(text((x(d * 24) + x(d * 24 + 24)) / 2, 514, date(firstDay + d, w > 640 ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric" }), 'text-anchor="middle"'));
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${w} 520" height="520">${parts.join("")}<g id="cross"></g></svg><div class="tip" hidden></div>`;
+  layout = { x, y1, w, left };
+  $("weekTitle").textContent = `${date(firstDay, { day: "numeric", month: "long" })} to ${date(firstDay + 6, { day: "numeric", month: "long", year: "numeric" })}`;
+  $("previous").disabled = firstDay === 0;
+  $("next").disabled = firstDay === 358;
+  $("worst").disabled = !result.outside;
+  showCursor(cursor);
+  if ($("tableBox").open) drawTable();
+}
+
+function showCursor(i) {
+  const tip = $("week").querySelector(".tip"), cross = $("week").querySelector("#cross");
+  cursor = i;
+  tip.hidden = i === null;
+  if (i === null) { cross.innerHTML = ""; return; }
+  const t = firstDay * 24 + i, r = result, px = layout.x(i + 1);
+  cross.innerHTML = line(px, 28, px, 494, "var(--muted)") + `<circle cx="${px}" cy="${layout.y1(r.soc[t])}" r="5" fill="var(--${r.out[t] ? "bad" : "blue"})" stroke="var(--card)" stroke-width="2"/>`;
+  const kw = (v) => `${v < -0.005 ? "−" : ""}${Math.abs(v).toFixed(2)} kW`;
+  tip.innerHTML = `<b>${date(firstDay + Math.floor(i / 24), { weekday: "short", day: "numeric", month: "short" })}, ${String(i % 24).padStart(2, "0")}:00 to ${String((i + 1) % 24).padStart(2, "0")}:00</b>
+    Charge level at the end: ${(r.soc[t] * 100).toFixed(1)}%${r.out[t] ? " (outside)" : ""}<br>
+    <span class="key" style="background:var(--gray)"></span>Home: ${kw(r.net[t])}<br>
+    <span class="key" style="background:var(--blue)"></span>Battery: ${kw(r.power[t])}<br>Price: ${r.currency}${r.price[t].toFixed(3)}`;
+  const width = tip.offsetWidth;
+  tip.style.transform = `translate(${clamp(px + (px + width + 16 > layout.w ? -width - 12 : 12), 0, layout.w - width)}px, 200px)`;
+}
+
+function drawTable() {
+  const rows = [];
+  for (let i = 0; i < 168; i++) {
+    const t = firstDay * 24 + i, r = result;
+    rows.push(`<tr><td>${date(firstDay + Math.floor(i / 24), { day: "numeric", month: "short" })}, ${String(i % 24).padStart(2, "0")}:00</td><td>${(r.soc[t] * 100).toFixed(1)}%${r.out[t] ? " ✕" : ""}</td><td>${r.net[t].toFixed(2)}</td><td>${r.power[t].toFixed(2)}</td><td>${r.price[t].toFixed(3)}</td></tr>`);
+  }
+  $("table").innerHTML = `<table><thead><tr><th>Hour</th><th>Charge level</th><th>Home, kW</th><th>Battery, kW</th><th>Price, ${result.currency}/kWh</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+
+function showWeek(day) { firstDay = clamp(day, 0, 358); drawYear(); drawWeek(); }
+function worstWeek() {
+  let best = 0, most = -1, sum = 0;
+  for (let t = 0; t < HOURS; t++) {
+    sum += result.out[t] - (t >= 168 ? result.out[t - 168] : 0);
+    if (t % 24 === 23 && t >= 167 && sum > most) { most = sum; best = (t - 167) / 24; }
+  }
+  return best;
+}
+function update() { const s = settings(); result = simulate(s); showNumbers(s); drawYear(); drawWeek(); }
+
+/* ---- Interaction ---- */
+$("controls").addEventListener("input", update);
+$("controls").addEventListener("submit", (e) => e.preventDefault());
+$("previous").onclick = () => showWeek(firstDay - 7);
+$("next").onclick = () => showWeek(firstDay + 7);
+$("worst").onclick = () => showWeek(worstWeek());
+$("tableBox").addEventListener("toggle", () => $("tableBox").open && drawTable());
+const atPointer = (e) => {
+  const px = e.clientX - $("week").getBoundingClientRect().left;
+  showCursor(px < layout.left ? null : clamp(Math.floor((px - layout.left) / (layout.w - layout.left - 2) * 168), 0, 167));
+};
+$("week").addEventListener("pointermove", atPointer);
+$("week").addEventListener("pointerdown", atPointer);
+$("week").addEventListener("pointerleave", () => showCursor(null));
+$("week").addEventListener("blur", () => showCursor(null));
+$("week").addEventListener("keydown", (e) => {
+  const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!move) return;
+  e.preventDefault();
+  showCursor(clamp((cursor ?? (move > 0 ? -1 : 168)) + move, 0, 167));
+});
+let width = 0;
+new ResizeObserver(() => { if (result && $("week").clientWidth !== width) { width = $("week").clientWidth; drawYear(); drawWeek(); } }).observe($("week"));
+
+/* ---- Start ---- */
+(async () => {
+  try {
+    const [wasm, data] = await Promise.all(["controller.wasm", "data.bin"].map((f) => fetch(f).then((r) => {
+      if (!r.ok) throw new Error(`${f}: ${r.status}`);
+      return r.arrayBuffer();
+    })));
+    core = (await WebAssembly.instantiate(wasm, { env: { tanhf: Math.tanh } })).instance.exports;
+    raw = new Int16Array(data);
+    firstDay = 189;
+    update();
+  } catch (error) {
+    $("outside").textContent = "–";
+    $("weekTitle").textContent = `The demo could not start (${error.message}).`;
+  }
+})();
+</script>
+</body>
+</html>
