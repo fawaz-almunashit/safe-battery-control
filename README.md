@@ -3,7 +3,7 @@
 [![Tests](https://github.com/fawaz-almunashit/safe-battery-control/actions/workflows/tests.yml/badge.svg)](https://github.com/fawaz-almunashit/safe-battery-control/actions/workflows/tests.yml)
 [![Demo](https://github.com/fawaz-almunashit/safe-battery-control/actions/workflows/demo.yml/badge.svg)](https://fawaz-almunashit.github.io/safe-battery-control/)
 
-A neural network decides when a home battery charges and discharges. A safety filter with a mathematical proof keeps the battery inside its limits, whatever the network asks for. The complete controller runs on an Arduino Uno.
+A neural network decides when a home battery charges and discharges. A safety filter with a mathematical proof keeps the battery inside its limits, whatever the network asks for. The complete controller is small enough for an Arduino Uno.
 
 **[Try it in your browser](https://fawaz-almunashit.github.io/safe-battery-control/)**: switch the filter off, wear the battery out, and see what happens over a year.
 
@@ -14,7 +14,7 @@ A neural network decides when a home battery charges and discharges. A safety fi
 
 ## Results
 
-| | |
+| | Result |
 |---|---|
 | **Money** | The network cuts the yearly bill by **26%** on a time-of-use tariff and **18%** on hourly market prices. This is 29% and 14% more saving than the usual factory setting, measured on five real homes that no training has seen. |
 | **Safety** | **0 hours** outside the safe range in 1.19 million simulated hours with an aged battery and a wrong sensor. Limits taken from the datasheet fail in 61% of the same hours. |
